@@ -2,8 +2,9 @@
 """Turn a plain-text presentation script into a narrated MP3.
 
 Speech is synthesised offline with Piper (a neural TTS model) one line at a
-time, so a pause can be inserted between lines. The resulting audio is
-concatenated and encoded to MP3 with LAME.
+time, so a pause can be inserted between lines. A blank line in the script
+becomes a longer pause, which is how slide or section breaks are marked. The
+resulting audio is concatenated and encoded to MP3 with LAME.
 
     python3 generate_mp3.py script.txt -o output/presentation.mp3
 """
@@ -39,22 +40,39 @@ def silence(seconds, sample_rate):
     return b"\x00\x00" * int(seconds * sample_rate)
 
 
-def synthesize(script_path, voice_path, config_path, length_scale, sentence_pause, lead_in, tail):
+def read_script(script_path):
+    """Return [(line, followed_by_blank_line)] for every non-empty line."""
+    lines = [line.strip() for line in Path(script_path).read_text(encoding="utf-8").splitlines()]
+    spoken = []
+    for index, line in enumerate(lines):
+        if not line:
+            continue
+        next_line = lines[index + 1] if index + 1 < len(lines) else None
+        spoken.append((line, next_line == ""))
+    return spoken
+
+
+def synthesize(script_path, voice_path, config_path, length_scale,
+               sentence_pause, paragraph_pause, lead_in, tail):
     voice = PiperVoice.load(voice_path, config_path=config_path)
     sample_rate = voice.config.sample_rate
     syn_config = SynthesisConfig(length_scale=length_scale, normalize_audio=True)
 
-    lines = [line.strip() for line in Path(script_path).read_text(encoding="utf-8").splitlines()]
-    spoken = [line for line in lines if line]
+    spoken = read_script(script_path)
     if not spoken:
         sys.exit(f"{script_path} contains no text to speak.")
 
     pcm = [silence(lead_in, sample_rate)]
-    for index, line in enumerate(spoken, start=1):
-        print(f"  [{index}/{len(spoken)}] {line[:70]}{'...' if len(line) > 70 else ''}")
+    for index, (line, ends_paragraph) in enumerate(spoken, start=1):
+        marker = " ¶" if ends_paragraph else ""
+        print(f"  [{index}/{len(spoken)}] {line[:70]}{'...' if len(line) > 70 else ''}{marker}")
         for chunk in voice.synthesize(apply_pronunciations(line), syn_config=syn_config):
             pcm.append(chunk.audio_int16_bytes)
-        pcm.append(silence(sentence_pause if index < len(spoken) else tail, sample_rate))
+        if index == len(spoken):
+            gap = tail
+        else:
+            gap = paragraph_pause if ends_paragraph else sentence_pause
+        pcm.append(silence(gap, sample_rate))
 
     return b"".join(pcm), sample_rate
 
@@ -99,6 +117,8 @@ def main():
                         help="speaking rate; >1 is slower (default: 1.05)")
     parser.add_argument("--pause", type=float, default=0.45,
                         help="seconds of silence between lines (default: 0.45)")
+    parser.add_argument("--paragraph-pause", type=float, default=1.0,
+                        help="seconds of silence at a blank line (default: 1.0)")
     parser.add_argument("--lead-in", type=float, default=0.3,
                         help="seconds of silence before the first line (default: 0.3)")
     parser.add_argument("--tail", type=float, default=0.8,
@@ -119,7 +139,7 @@ def main():
 
     print(f"Synthesising {args.script} with {model.name}...")
     pcm, sample_rate = synthesize(args.script, model, args.config, args.length_scale,
-                                  args.pause, args.lead_in, args.tail)
+                                  args.pause, args.paragraph_pause, args.lead_in, args.tail)
     write_wav(wav_path, pcm, sample_rate)
     encode_mp3(wav_path, output, args.bitrate, args.title, args.artist)
     if not args.keep_wav:
