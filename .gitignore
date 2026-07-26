@@ -1,0 +1,10 @@
+# Piper voice models — fetched with ./fetch_voice.sh, too large for git
+voices/
+*.onnx
+*.onnx.json
+
+# Intermediate audio
+output/*.wav
+
+__pycache__/
+*.pyc

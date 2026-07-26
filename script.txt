@@ -1,0 +1,28 @@
+Hello, everyone. My name is Ryu Hiroi.
+I belong to the TP program, and my research field is especially remote sensing of atmospheric aerosols.
+Today, I would like to talk about one question: what decides the number of rain gauges we need to measure throughfall in a forest.
+In the second lecture, we learned that interception loss cannot be measured directly.
+So we have to calculate it, from precipitation, throughfall, and stemflow.
+Interception loss is important, because it can explain up to half of the water cycle in a forest.
+But throughfall varies greatly in space.
+This figure was shown in the lecture.
+Each line is a different number of gauges, and vertical axis represents the error.
+When we increase the number of gauges, the error becomes smaller.
+And when we increase the number of random arrangements, the error becomes smaller again.
+But if we look at the curve, it soon becomes flat.
+Also, As we add more gauges, the lines come closer and closer together.
+So, adding more gauges does not help so much after some point.
+This figure came from one rainforest in the Amazon.
+So I asked myself a question.
+What decides how many gauges we need?
+These are the main factors I collected, based on the lecture and my own thinking.
+Some come from nature, and others come from our own side.
+From nature, small rain events, strong wind, and a complex canopy all make the pattern more uneven. So we need more gauges.
+From our side, a small collector catches only a small area. And a fixed gauge always sees the same spot, so it is less accurate than a moving one.
+Our purpose also matters. If we want data for a short time scale, or high accuracy, we need more gauges.
+So why does this matter for restoration and conservation?
+First, errors do not stay small. Ten percent in throughfall can become one hundred percent in interception loss.
+Second, budgets are limited. We need the minimum number that is still enough.
+Here, the number of gauges depends on the forest we measure, and the accuracy we truly need.
+So, Choosing the right number is important, because this makes monitoring both reliable and affordable.
+Thank you for listening.
